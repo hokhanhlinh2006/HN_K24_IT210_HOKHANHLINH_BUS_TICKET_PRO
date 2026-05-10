@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Chọn ghế - Bus Ticket Pro</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container mt-4">
+    <h3>💺 Chọn ghế ngồi</h3>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 th:text="${trip.departureName + ' → ' + trip.destinationName}"></h5>
+            <p>🚌 <span th:text="${trip.busInfo}"></span> | 🕐 <span th:text="${#temporals.format(trip.departureTime, 'HH:mm dd/MM/yyyy')}"></span> | 💰 <span class="text-danger" th:text="${#numbers.formatDecimal(trip.price, 0, 'COMMA', 0, 'POINT') + ' VNĐ'}"></span></p>
+        </div>
+    </div>
+
+    <div class="seat-legend">
+        <div class="seat-legend-item"><div class="seat-legend-color" style="background:#28a745"></div> Trống</div>
+        <div class="seat-legend-item"><div class="seat-legend-color" style="background:#ffc107"></div> Đang giữ</div>
+        <div class="seat-legend-item"><div class="seat-legend-color" style="background:#dc3545"></div> Đã đặt</div>
+        <div class="seat-legend-item"><div class="seat-legend-color" style="background:#007bff"></div> Đang chọn</div>
+    </div>
+
+    <div class="seat-grid mb-4">
+        <div th:each="seat : ${seats}">
+            <div th:class="'seat-btn ' + ${seat.status == 'AVAILABLE' ? 'available' : (seat.status == 'PENDING' ? 'pending' : 'booked')}"
+                 th:attr="data-id=${seat.id}, data-number=${seat.seatNumber}"
+                 th:text="${seat.seatNumber}"
+                 th:onclick="${seat.status == 'AVAILABLE'} ? 'selectSeat(this)' : ''"
+                 th:title="${seat.status == 'AVAILABLE' ? 'Ghế trống - Click để chọn' : (seat.status == 'PENDING' ? 'Đang giữ chỗ' : 'Đã đặt')}">
+            </div>
+        </div>
+    </div>
+
+    <form th:action="@{/booking/confirm}" method="post" th:object="${bookingDTO}" id="bookingForm">
+        <input type="hidden" th:field="*{tripId}" th:value="${trip.id}">
+        <input type="hidden" th:field="*{seatId}" id="selectedSeatId">
+        <div class="card">
+            <div class="card-header bg-primary text-white">Thông tin hành khách</div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label>Ghế đã chọn</label>
+                    <input type="text" class="form-control" id="selectedSeatDisplay" readonly placeholder="Chưa chọn ghế">
+                </div>
+                <div class="form-group">
+                    <label>Họ tên <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" th:field="*{passengerName}" required>
+                </div>
+                <div class="form-group">
+                    <label>Số điện thoại <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" th:field="*{passengerPhone}" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="submitBtn" disabled>Đặt vé</button>
+            </div>
+        </div>
+    </form>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://code.jquery.com/jquery-3.7.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+<script>
+function selectSeat(el) {
+    document.querySelectorAll('.seat-btn.selected').forEach(s => {
+        s.classList.remove('selected');
+        s.classList.add('available');
+    });
+    el.classList.remove('available');
+    el.classList.add('selected');
+    document.getElementById('selectedSeatId').value = el.getAttribute('data-id');
+    document.getElementById('selectedSeatDisplay').value = 'Ghế ' + el.getAttribute('data-number');
+    document.getElementById('submitBtn').disabled = false;
+}
+</script>
+</body>
+</html>

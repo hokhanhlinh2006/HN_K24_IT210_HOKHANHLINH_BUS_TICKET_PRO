@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Tra cứu vé - Bus Ticket Pro</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white"><h5 class="mb-0">🔍 Tra cứu vé xe</h5></div>
+                <div class="card-body">
+                    <form th:action="@{/ticket/lookup}" method="post" th:object="${searchDTO}">
+                        <div class="form-row">
+                            <div class="form-group col-md-5">
+                                <label>Mã vé</label>
+                                <input type="text" class="form-control" th:field="*{ticketCode}" placeholder="VD: BTP20260510-A3F7" required>
+                            </div>
+                            <div class="form-group col-md-5">
+                                <label>Số điện thoại</label>
+                                <input type="text" class="form-control" th:field="*{phone}" placeholder="VD: 0912345678" required>
+                            </div>
+                            <div class="form-group col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary btn-block">Tìm</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div th:if="${notFound}" class="alert alert-warning mt-3">Không tìm thấy vé với thông tin đã nhập.</div>
+
+            <div th:if="${ticket}" class="card mt-3">
+                <div class="card-header bg-info text-white"><h5 class="mb-0">🎫 Thông tin vé</h5></div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr><th width="30%">Mã vé:</th><td class="font-weight-bold" th:text="${ticket.ticketCode}"></td></tr>
+                        <tr><th>Hành khách:</th><td th:text="${ticket.passengerName}"></td></tr>
+                        <tr><th>SĐT:</th><td th:text="${ticket.passengerPhone}"></td></tr>
+                        <tr><th>Tuyến:</th><td th:text="${ticket.departureName + ' → ' + ticket.destinationName}"></td></tr>
+                        <tr><th>Xe:</th><td th:text="${ticket.busInfo}"></td></tr>
+                        <tr><th>Ghế:</th><td th:text="${ticket.seatNumber}"></td></tr>
+                        <tr><th>Khởi hành:</th><td th:text="${#temporals.format(ticket.departureTime, 'HH:mm dd/MM/yyyy')}"></td></tr>
+                        <tr><th>Giá vé:</th><td th:text="${#numbers.formatDecimal(ticket.totalPrice, 0, 'COMMA', 0, 'POINT') + ' VNĐ'}"></td></tr>
+                        <tr><th>Trạng thái:</th><td>
+                            <span th:class="'badge badge-' + ${ticket.status == 'PENDING' ? 'pending' : (ticket.status == 'PAID' ? 'paid' : 'cancelled')}" th:text="${ticket.status}"></span>
+                        </td></tr>
+                        <tr><th>Ngày đặt:</th><td th:text="${#temporals.format(ticket.bookedAt, 'HH:mm dd/MM/yyyy')}"></td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://code.jquery.com/jquery-3.7.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+</body>
+</html>
